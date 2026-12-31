@@ -246,7 +246,36 @@ size();window.addEventListener("resize",size);requestAnimationFrame(frame);
 <div style="font-size: 13px; letter-spacing: .18em; font-weight: 700; color: #8A6A12; margin-bottom: 14px">COMING IN 2027</div>
 <h2 style="margin: 0 0 14px; font-family: Lora, Georgia, serif; font-size: 36px; line-height: 1.2; color: #0E1B3A">The next book: <em>What Is Money?</em></h2>
 <p style="font-size: 19px; line-height: 1.6; margin: 0 0 26px">Want a free Kindle copy when it launches? Leave your name and email, and I will send you the link myself.</p>
-<a class="btn navy" href="https://docs.google.com/forms/d/e/1FAIpQLSd9pOA-d-ZM2nu9GeNLGBnf3RxN6Gn3VHj48cXP17R9YHgt-g/viewform" target="_blank" rel="noopener">Put me on the list</a>
+<form id="rdForm" novalidate style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 620px; margin: 0 auto">
+<label style="flex: 1 1 220px; text-align: left; font-size: 14px; font-weight: 600; color: #0E1B3A">Your name
+<input id="rdName" name="name" type="text" autocomplete="name" maxlength="80" required style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 14px 14px; font: inherit; font-size: 17px; font-weight: 400; border: 1.5px solid #B9C1D6; border-radius: 6px; background: #FFFFFF; color: #1B2233"></label>
+<label style="flex: 1 1 220px; text-align: left; font-size: 14px; font-weight: 600; color: #0E1B3A">Your email
+<input id="rdEmail" name="email" type="email" autocomplete="email" maxlength="120" required style="display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 14px 14px; font: inherit; font-size: 17px; font-weight: 400; border: 1.5px solid #B9C1D6; border-radius: 6px; background: #FFFFFF; color: #1B2233"></label>
+<input id="rdWeb" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0">
+<button id="rdBtn" type="submit" class="btn navy" style="flex: 1 1 100%; border: 0; cursor: pointer; font-family: inherit">Put me on the list</button>
+</form>
+<p id="rdMsg" role="status" aria-live="polite" style="font-size: 17px; font-weight: 600; color: #0E1B3A; margin: 16px 0 0; min-height: 1em"></p>
+<script>
+(function(){
+  var f=document.getElementById('rdForm'),n=document.getElementById('rdName'),e=document.getElementById('rdEmail'),w=document.getElementById('rdWeb'),b=document.getElementById('rdBtn'),m=document.getElementById('rdMsg');
+  if(!f) return;
+  var FALLBACK='https://docs.google.com/forms/d/e/1FAIpQLSd9pOA-d-ZM2nu9GeNLGBnf3RxN6Gn3VHj48cXP17R9YHgt-g/viewform';
+  function fail(){ m.innerHTML='That did not go through. Please use <a href="'+FALLBACK+'" target="_blank" rel="noopener">this short form</a> instead.'; b.disabled=false; b.textContent='Put me on the list'; }
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=n.value.trim(), email=e.value.trim();
+    if(!name){ m.textContent='Please enter your name.'; n.focus(); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ m.textContent='Please enter a valid email address.'; e.focus(); return; }
+    b.disabled=true; b.textContent='Sending\u2026'; m.textContent='';
+    var ctl=('AbortController' in window)?new AbortController():null;
+    var timer=setTimeout(function(){ if(ctl) ctl.abort(); },70000);
+    fetch('https://fincop-backend.onrender.com/book-reader',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,email:email,website:w.value,book:'What Is Money?',source:'thelawofinterpretation.com'}),signal:ctl?ctl.signal:undefined})
+      .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(){ f.style.display='none'; m.textContent='Thank you, '+name.split(/\s+/)[0]+'. You are on the list.'; })
+      .catch(function(){ clearTimeout(timer); fail(); });
+  });
+})();
+</script>
 <p style="font-size: 14px; color: #5B6478; margin: 18px 0 0">Name and email only. Used for news about Vikas Sharma's books. Unsubscribe any time.</p>
 </div>
 </section>
