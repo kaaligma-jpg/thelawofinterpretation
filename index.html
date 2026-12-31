@@ -79,7 +79,7 @@ for(var k=P.length-1;k>=0;k--){var p=P[k],ox=p.x,oy2=p.y;p.x+=p.vx;p.y+=p.vy;p.v
 if(p.l<=0){P.splice(k,1);continue;}
 x.globalAlpha=p.l;x.strokeStyle=p.c;x.lineWidth=2.4;x.beginPath();x.moveTo(ox-p.vx*3,oy2-p.vy*3);x.lineTo(p.x,p.y);x.stroke();}
 x.globalAlpha=1;
-if(shots>=MAX&&!P.length&&!R.length){done=true;x.clearRect(0,0,W,H);return;}
+if(shots>=MAX&&!P.length&&!R.length){x.clearRect(0,0,W,H);setTimeout(function(){shots=MAX-2;requestAnimationFrame(frame);},30000);return;}
 requestAnimationFrame(frame);
 }
 size();window.addEventListener("resize",size);requestAnimationFrame(frame);
